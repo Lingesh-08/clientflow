@@ -98,6 +98,11 @@
       <artifactId>embedded-postgres-binaries-windows-amd64</artifactId>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>io.zonky.test.postgres</groupId>
+      <artifactId>embedded-postgres-binaries-linux-amd64</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>

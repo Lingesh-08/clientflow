@@ -4,7 +4,11 @@ import { api, STATES } from "./api";
 export function useData<T>(path: string) {
   const [data, setData] = useState<T>();
   const [error, setError] = useState("");
-  const reload = useCallback(() => api<T>(path).then(setData, (e: Error) => setError(e.message)), [path]);
+  const reload = useCallback(() =>
+      api<T>(path).then((value) => {
+        setData(value);
+        setError(""); // a successful reload clears an old error
+      }, (e: Error) => setError(e.message)), [path]);
   useEffect(() => void reload(), [reload]);
   return { data, error, reload };
 }

@@ -46,7 +46,8 @@ class SecurityConfig {
                                 "/api/auth/invite/preview", "/api/auth/invite/accept",
                                 "/api/webhooks/razorpay").permitAll()
                         .requestMatchers("/actuator/health", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .anyRequest().authenticated())
+                        .requestMatchers("/api/**").authenticated()
+                        .anyRequest().permitAll()) // only the React files: every data URL is under /api
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
                         .accessDeniedHandler((req, res, ex) -> res.setStatus(403)))

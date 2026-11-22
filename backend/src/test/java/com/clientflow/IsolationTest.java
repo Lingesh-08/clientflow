@@ -239,6 +239,14 @@ class IsolationTest extends ApiTestBase {
     }
 
     @Test
+    void openingReactPagesDidNotOpenTheApi() throws Exception {
+        for (String path : List.of("/api/clients", "/api/invoices", "/api/plans", "/api/users", "/api/audit",
+                "/api/deliverables", "/api/invites", "/%61pi/clients")) {
+            assertThat(call("GET", path, null, null).status()).as(path).isIn(400, 401);
+        }
+    }
+
+    @Test
     void apiDocsAreServed() throws Exception {
         assertThat(call("GET", "/v3/api-docs", null, null).body().get("paths").has("/api/deliverables")).isTrue();
         var page = http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/swagger-ui/index.html")).build(),

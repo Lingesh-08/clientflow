@@ -2,7 +2,7 @@
 
 Rule: a line goes on the resume only when you can explain it for two minutes without notes.
 
-## Stage 1: after the two days in LEARN.md
+## Stage 1: use for applying now, and learn LEARN.md before any interview
 
 **ClientFlow: Multi-Tenant Client Portal and GST Invoicing** | Java, Spring Boot, React, TypeScript, PostgreSQL
 
@@ -10,7 +10,7 @@ Rule: a line goes on the resume only when you can explain it for two minutes wit
 - Isolated each agency's data using role-based access control and PostgreSQL Row-Level Security, with cookie-based JWT login.
 - Implemented GST invoicing (CGST/SGST/IGST) and scheduled monthly billing that avoids duplicate invoices.
 
-Before using it, check that you can:
+Before the interview, check that you can:
 
 - [ ] draw the path of one click
 - [ ] explain why Agency A can't see Agency B
@@ -26,7 +26,13 @@ Before using it, check that you can:
 | Resolved task dependencies using topological sort with cycle detection. | You can write Kahn's algorithm on paper |
 | Secured onboarding with single-use, hashed invite tokens. | You can explain PHASE2.md questions 8 and 9 |
 | Verified tenant isolation and billing with integration tests on real PostgreSQL and a Playwright browser test. | You ran the tests and can explain three of them |
-| Deployed on (platform), with a live link. | It is actually deployed |
+| Deployed as a Docker container on Render with Supabase PostgreSQL, with a live link. | The live link works |
+| Set up GitHub Actions to run tests on every push. | The Actions tab is green |
+
+## Links
+
+- A private repository link shows 404 to recruiters, so leave it off until the repository is public.
+- Add a live link only after you have opened it yourself in a private window.
 
 ## Don't write
 

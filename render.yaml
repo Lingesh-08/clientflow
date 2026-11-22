@@ -1,0 +1,26 @@
+# Render blueprint: New > Blueprint > choose this repository. See docs/DEPLOY.md.
+services:
+  - type: web
+    name: clientflow
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_URL             # you type these four
+        sync: false
+      - key: DB_OWNER_USER
+        sync: false
+      - key: DB_OWNER_PASSWORD
+        sync: false
+      - key: DB_APP_USER
+        sync: false
+      - key: DB_APP_PASSWORD    # Render invents these two
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_POOL_SIZE
+        value: "3"
+      - key: DEMO_PAYMENTS      # fake payments, shown as "Paid (demo)"
+        value: "true"

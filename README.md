@@ -10,32 +10,32 @@ Multi-tenant B2B client portal and invoicing engine for agencies and service pro
 | 2 | Deliverables, approvals, dependencies, invite links | **Done** |
 | 3 | Invoices, GST, monthly billing | **Done** |
 | 4 | Payment links and webhook (Razorpay) | **Code done**, not yet run on a real test account |
-| 5 | Deploy | Optional, later |
+| 5 | One-container deploy, CI | **Tested in Docker**, not deployed yet: [DEPLOY.md](docs/DEPLOY.md) |
 
 ## Run on Windows (no Docker, no Supabase needed)
 
-Needs Java 21 and Node 22.22 or newer. All commands are for PowerShell.
+Needs Java 21 and Node 22.22 or newer. All commands are for PowerShell, each run from the repository folder.
 
 First time only:
 
 ```powershell
-cd C:\Users\linge\Documents\ClientFlow\frontend; npm install
+cd frontend; npm install
 ```
 
 ```powershell
-cd C:\Users\linge\Documents\ClientFlow\backend; .\mvnw.cmd spring-boot:test-run "-Dspring-boot.run.arguments=--seed"
+cd backend; .\mvnw.cmd spring-boot:test-run "-Dspring-boot.run.arguments=--seed"
 ```
 
 Every time, window 1 (wait for `Started LocalClientFlow`):
 
 ```powershell
-cd C:\Users\linge\Documents\ClientFlow\backend; .\mvnw.cmd spring-boot:test-run
+cd backend; .\mvnw.cmd spring-boot:test-run
 ```
 
 Window 2, then open http://127.0.0.1:3100 :
 
 ```powershell
-cd C:\Users\linge\Documents\ClientFlow\frontend; npm run dev
+cd frontend; npm run dev
 ```
 
 Demo workspaces are `north-studio` and `south-labs`. Emails are `admin@example.com`, `manager@example.com`
@@ -49,16 +49,16 @@ API docs: http://127.0.0.1:8090/swagger-ui.html
 ## Test
 
 ```powershell
-cd C:\Users\linge\Documents\ClientFlow\backend; .\mvnw.cmd test
+cd backend; .\mvnw.cmd test
 ```
 
 Add the browser test (uses installed Microsoft Edge):
 
 ```powershell
-cd C:\Users\linge\Documents\ClientFlow\backend; $env:E2E="1"; .\mvnw.cmd test; Remove-Item Env:E2E
+cd backend; $env:E2E="1"; .\mvnw.cmd test; Remove-Item Env:E2E
 ```
 
-The embedded Postgres test dependency is Windows-only for now. Linux needs the matching binaries dependency.
+The tests carry Postgres binaries for Windows and Linux (amd64).
 
 ## Payments
 

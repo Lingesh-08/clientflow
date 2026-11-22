@@ -4,13 +4,13 @@
     {
       "name": "clientflow-api",
       "runtimeExecutable": "cmd",
-      "runtimeArgs": ["/c", "cd /d C:\\Users\\linge\\Documents\\ClientFlow\\backend && mvnw.cmd -q spring-boot:test-run"],
+      "runtimeArgs": ["/c", "cd backend && mvnw.cmd -q spring-boot:test-run"],
       "port": 8090
     },
     {
       "name": "clientflow-web",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "C:\\Users\\linge\\Documents\\ClientFlow\\frontend", "run", "dev"],
+      "runtimeArgs": ["--prefix", "frontend", "run", "dev"],
       "port": 3100
     }
   ]
