@@ -1,0 +1,16 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+# backend
+backend/target/
+backend/.localdb/
+# frontend
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+test-results/
+playwright-report/

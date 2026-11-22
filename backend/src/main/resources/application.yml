@@ -1,0 +1,40 @@
+# No secret has a default: the app refuses to start without them.
+server:
+  port: ${PORT:8090}
+  address: ${BIND_ADDRESS:127.0.0.1}
+
+spring:
+  application:
+    name: clientflow
+  datasource:            # runtime: limited user, Row-Level Security applies
+    url: ${DB_URL}
+    username: ${DB_APP_USER:clientflow_app}
+    password: ${DB_APP_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+  flyway:                # migrations only: schema owner
+    url: ${DB_URL}
+    user: ${DB_OWNER_USER}
+    password: ${DB_OWNER_PASSWORD}
+    schemas: clientflow
+    default-schema: clientflow
+    placeholders:
+      appPassword: ${DB_APP_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  mvc:
+    problemdetails:
+      enabled: true
+
+app:
+  jwt-secret: ${JWT_SECRET}
+  session-hours: 8
+  cookie-secure: ${COOKIE_SECURE:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
