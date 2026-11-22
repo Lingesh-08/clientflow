@@ -2,7 +2,11 @@
 
 Multi-tenant B2B client portal and invoicing engine for agencies and service providers.
 
-**Stack:** Java 21, Spring Boot 4.1, Spring Security, Hibernate, PostgreSQL with Row-Level Security, Flyway, React 19, TypeScript, Vite.
+**Live demo:** https://clientflow-02p9.onrender.com (free hosting: the first load can take about 3 minutes. Payments are simulated, so please use invented data.)
+
+[![test](https://github.com/Lingesh-08/clientflow/actions/workflows/test.yml/badge.svg)](https://github.com/Lingesh-08/clientflow/actions/workflows/test.yml)
+
+**Stack:** Java 21, Spring Boot 4.1, Spring Security, Hibernate, PostgreSQL with Row-Level Security, Flyway, React 19, TypeScript, Vite, Docker, GitHub Actions.
 
 | Phase | Scope | Status |
 |---|---|---|
@@ -10,7 +14,7 @@ Multi-tenant B2B client portal and invoicing engine for agencies and service pro
 | 2 | Deliverables, approvals, dependencies, invite links | **Done** |
 | 3 | Invoices, GST, monthly billing | **Done** |
 | 4 | Payment links and webhook (Razorpay) | **Code done**, not yet run on a real test account |
-| 5 | One-container deploy, CI | **Tested in Docker**, not deployed yet: [DEPLOY.md](docs/DEPLOY.md) |
+| 5 | One-container deploy, CI | **Live** on Render and Supabase |
 
 ## Run on Windows (no Docker, no Supabase needed)
 
@@ -62,7 +66,7 @@ The tests carry Postgres binaries for Windows and Linux (amd64).
 
 ## Payments
 
-Locally, **Pay** is a demo: the invoice becomes "Paid (demo)" and no money moves.
+Locally and on the live demo, **Pay** is a demo: the invoice becomes "Paid (demo)" and no money moves.
 
 For Razorpay test mode, set these before starting the backend. Never commit them.
 
@@ -75,7 +79,9 @@ For Razorpay test mode, set these before starting the backend. Never commit them
 The webhook is `POST /api/webhooks/razorpay`, event `payment_link.paid`. Razorpay cannot reach localhost, so it
 needs a deployed URL or a tunnel.
 
-## Supabase (not yet tested)
+## Deploy (Render and Supabase)
+
+`render.yaml` is a Render blueprint for the `Dockerfile`. The database settings are:
 
 Use a project created only for ClientFlow, with these environment variables:
 

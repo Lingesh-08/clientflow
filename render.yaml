@@ -1,4 +1,4 @@
-# Render blueprint: New > Blueprint > choose this repository. See docs/DEPLOY.md.
+# Render blueprint: New > Blueprint > choose this repository. See README.md.
 services:
   - type: web
     name: clientflow
