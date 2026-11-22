@@ -27,7 +27,7 @@ class RazorpayClientTest {
         });
         server.start();
         try {
-            var props = new PaymentProperties("id", "secret", "", "http://127.0.0.1:" + server.getAddress().getPort(), true);
+            var props = new PaymentProperties("id", "secret", "", "http://127.0.0.1:" + server.getAddress().getPort(), "", true);
             var link = new RazorpayClient(props).createLink(UUID.randomUUID(), UUID.randomUUID(), 1_180_000, "INV-00001");
             assertThat(link).isEqualTo(new RazorpayClient.Link("plink_1", "https://rzp.io/i/test"));
             assertThat(sent.get()).startsWith("Basic ").contains("1180000", "tenant_id", "invoice_id");
@@ -39,6 +39,6 @@ class RazorpayClientTest {
 
     @Test
     void demoIsOffUnlessSwitchedOn() {
-        assertThat(new PaymentProperties("", "", "", "http://unused", false).demoMode()).isFalse();
+        assertThat(new PaymentProperties("", "", "", "http://unused", "", false).demoMode()).isFalse();
     }
 }

@@ -15,9 +15,11 @@ class RazorpayClient {
     record Link(String id, String url) {}
 
     private final RestClient http;
+    private final String appUrl;
     private final ObjectMapper json = new ObjectMapper();
 
     RazorpayClient(PaymentProperties props) {
+        this.appUrl = props.appUrl();
         var timeouts = new SimpleClientHttpRequestFactory();
         timeouts.setConnectTimeout(Duration.ofSeconds(5));
         timeouts.setReadTimeout(Duration.ofSeconds(15));
@@ -26,13 +28,18 @@ class RazorpayClient {
     }
 
     Link createLink(UUID tenantId, UUID invoiceId, long totalPaise, String number) {
-        String body = json.writeValueAsString(Map.of(
+        var request = new HashMap<String, Object>(Map.of(
                 "amount", totalPaise,
                 "currency", "INR",
                 "reference_id", invoiceId.toString(),
                 "description", "Payment for " + number,
                 // Razorpay sends these notes back in the webhook.
                 "notes", Map.of("tenant_id", tenantId.toString(), "invoice_id", invoiceId.toString())));
+        if (!appUrl.isBlank()) { // after paying, bring the client back to their invoices
+            request.put("callback_url", appUrl + "/portal/invoices");
+            request.put("callback_method", "get");
+        }
+        String body = json.writeValueAsString(request);
         String reply = http.post().uri("/v1/payment_links")
                 .header("Content-Type", "application/json").body(body)
                 .retrieve().body(String.class);

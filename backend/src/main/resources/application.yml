@@ -38,6 +38,7 @@ payments:
   key-secret: ${RAZORPAY_KEY_SECRET:}
   webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
   base-url: ${RAZORPAY_BASE_URL:https://api.razorpay.com}
+  app-url: ${APP_URL:${RENDER_EXTERNAL_URL:}}   # where Razorpay returns the client; Render sets it
   demo: ${DEMO_PAYMENTS:false}     # true only in the local launcher
 
 management:

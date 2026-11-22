@@ -36,7 +36,7 @@ export default function Invoices({ role }: { role: Role }) {
   return (
     <>
       <Heading title="Invoices">
-        {role === "CLIENT" ? "Your bills, with GST." : "Bill approved work, or set up monthly billing."}
+        {role === "CLIENT" ? "Your bills, with GST. A payment can take a minute to appear: refresh the page." : "Bill approved work, or set up monthly billing."}
       </Heading>
       {role !== "CLIENT" && invoices.data && clients.data && (
         <StaffBilling invoices={invoices.data} clients={clients.data} reload={invoices.reload} />

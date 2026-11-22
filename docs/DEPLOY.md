@@ -63,6 +63,24 @@ it is a public demo, and Pay is fake ("Paid (demo)").
 
 ---
 
+## Step 5. Razorpay test payment (20 min, can be done later)
+
+Test mode moves no money and needs no card or bank account of yours.
+
+1. Sign up at https://razorpay.com, stay in **Test Mode**, and skip activation (KYC is only for live payments).
+2. Generate test API keys. The key id starts with `rzp_test_`.
+3. **Accounts & Settings > Webhooks > Add:** URL `https://YOUR-APP.onrender.com/api/webhooks/razorpay`, a new long
+   random secret, event `payment_link.paid`. The test-mode OTP is `754081`.
+4. In Render, **Environment**, add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET`, then save
+   and deploy. The fake Pay button switches itself off once keys exist.
+5. As a client, press Pay. Use test card `4100 2800 0000 1007`, any future date, any CVV and any 4 to 10 digit OTP.
+
+**Check:** you return to Invoices, and after a refresh it says **Paid**, without "(demo)".
+
+Test mode allows 30 payment links in total, so don't click through them casually.
+
+---
+
 ## Good to know
 
 - **It sleeps.** Free Render stops after 15 idle minutes. Waking takes about 3 minutes: Java took 153 seconds
