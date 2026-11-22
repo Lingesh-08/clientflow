@@ -29,7 +29,8 @@ class SecurityConfig {
                                             jakarta.servlet.http.HttpServletResponse res,
                                             jakarta.servlet.FilterChain chain)
                     throws java.io.IOException, jakarta.servlet.ServletException {
-                if (!Set.of("GET", "HEAD", "OPTIONS").contains(req.getMethod())
+                if (!"/api/webhooks/razorpay".equals(req.getRequestURI()) // signed, not cookie-based
+                        && !Set.of("GET", "HEAD", "OPTIONS").contains(req.getMethod())
                         && !"1".equals(req.getHeader("X-ClientFlow"))) {
                     res.setStatus(403);
                 } else {
@@ -42,7 +43,8 @@ class SecurityConfig {
                 .authorizeHttpRequests(a -> a
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/logout",
-                                "/api/auth/invite/preview", "/api/auth/invite/accept").permitAll()
+                                "/api/auth/invite/preview", "/api/auth/invite/accept",
+                                "/api/webhooks/razorpay").permitAll()
                         .requestMatchers("/actuator/health", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e

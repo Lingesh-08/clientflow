@@ -106,7 +106,7 @@ could still drop a trigger, so for stronger proof I would hash-chain the rows or
 
 ## Your exercise: add a phone number to clients (about 30 minutes)
 
-1. Create `V3__client_phone.sql` (or the next unused number) next to V1 and add a nullable `phone varchar(15)` column. Never edit V1.
+1. Create `V4__client_phone.sql` (or the next unused number) next to V1 and add a nullable `phone varchar(15)` column. Never edit V1.
 2. Add the field to `Client`, to `Input` and `View` in `ClientController`, and to the React form and table.
 3. Edit a client's phone. **It will fail.** Find out why in V1, and fix it in your new migration.
 4. Add a test that Agency A cannot change Agency B's phone.

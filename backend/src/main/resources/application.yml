@@ -33,6 +33,13 @@ app:
   session-hours: 8
   cookie-secure: ${COOKIE_SECURE:true}
 
+payments:
+  key-id: ${RAZORPAY_KEY_ID:}
+  key-secret: ${RAZORPAY_KEY_SECRET:}
+  webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+  base-url: ${RAZORPAY_BASE_URL:https://api.razorpay.com}
+  demo: ${DEMO_PAYMENTS:false}     # true only in the local launcher
+
 management:
   endpoints:
     web:

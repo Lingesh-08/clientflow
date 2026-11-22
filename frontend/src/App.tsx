@@ -1,23 +1,25 @@
 import { useCallback, useEffect, useState } from "react";
-import { Navigate, NavLink, Route, Routes, useLocation } from "react-router";
+import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router";
 import { api, ApiError, type Me, type Role } from "./api";
 import { ErrorNote } from "./components";
 import Deliverables from "./pages/Deliverables";
+import Invoices from "./pages/Invoices";
 import Login from "./pages/Login";
 import AcceptInvite from "./pages/AcceptInvite";
 import { AuditLog, Clients, Team } from "./pages/Admin";
 import { ClientPortal, ManagerPortal } from "./pages/Portals";
 
 const PORTAL: Record<Role, { title: string; links: [path: string, label: string][] }> = {
-  ADMIN: { title: "Admin portal", links: [["/admin/clients", "Clients"], ["/admin/work", "Deliverables"], ["/admin/team", "People"], ["/admin/audit", "Audit log"]] },
-  MANAGER: { title: "Account manager portal", links: [["/manager", "My clients"], ["/manager/work", "Deliverables"]] },
-  CLIENT: { title: "Client portal", links: [["/portal", "My company"], ["/portal/work", "Deliverables"]] },
+  ADMIN: { title: "Admin portal", links: [["/admin/clients", "Clients"], ["/admin/work", "Deliverables"], ["/admin/invoices", "Invoices"], ["/admin/team", "People"], ["/admin/audit", "Audit log"]] },
+  MANAGER: { title: "Account manager portal", links: [["/manager", "My clients"], ["/manager/work", "Deliverables"], ["/manager/invoices", "Invoices"]] },
+  CLIENT: { title: "Client portal", links: [["/portal", "My company"], ["/portal/work", "Deliverables"], ["/portal/invoices", "Invoices"]] },
 };
 
 export default function App() {
   const [me, setMe] = useState<Me | null>();
   const [error, setError] = useState("");
   const { pathname } = useLocation();
+  const navigate = useNavigate();
 
   const load = useCallback(async () => {
     setError("");
@@ -41,7 +43,11 @@ export default function App() {
   if (me === null) return <Login onDone={load} serverError={error} />;
 
   const { title, links } = PORTAL[me.role];
-  const logout = () => api("/auth/logout", "POST").then(() => setMe(null), (e: Error) => setError(e.message));
+  const logout = () =>
+    api("/auth/logout", "POST").then(() => {
+      setMe(null);
+      navigate("/"); // the next person must not land on this page
+    }, (e: Error) => setError(e.message));
 
   return (
     <div className="shell">
@@ -66,6 +72,7 @@ export default function App() {
         <Routes>
           {me.role === "ADMIN" && (
             <>
+              <Route path="/admin/invoices" element={<Invoices role={me.role} />} />
               <Route path="/admin/work" element={<Deliverables role={me.role} />} />
               <Route path="/admin/clients" element={<Clients />} />
               <Route path="/admin/team" element={<Team me={me} />} />
@@ -75,12 +82,14 @@ export default function App() {
           {me.role === "MANAGER" && (
             <>
               <Route path="/manager" element={<ManagerPortal />} />
+              <Route path="/manager/invoices" element={<Invoices role={me.role} />} />
               <Route path="/manager/work" element={<Deliverables role={me.role} />} />
             </>
           )}
           {me.role === "CLIENT" && (
             <>
               <Route path="/portal" element={<ClientPortal agency={me.agency} />} />
+              <Route path="/portal/invoices" element={<Invoices role={me.role} />} />
               <Route path="/portal/work" element={<Deliverables role={me.role} />} />
             </>
           )}

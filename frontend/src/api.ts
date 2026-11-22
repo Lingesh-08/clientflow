@@ -23,6 +23,13 @@ export type HistoryEvent = { status: Status; actor: string; note: string | null;
 export type Invite = { id: string; name: string; email: string; role: Role; expiresAt: string };
 export type InvitePreview = { email: string; name: string; role: Role; agency: string; workspace: string };
 
+export type Invoice = {
+  id: string; number: string; clientId: string; deliverableId: string | null; description: string; invoiceDate: string;
+  amountPaise: number; gstRate: number; cgstPaise: number; sgstPaise: number; igstPaise: number; totalPaise: number;
+  status: "UNPAID" | "PAID"; paymentId: string | null;
+};
+export type Plan = { id: string; clientId: string; description: string; amountPaise: number; nextDate: string };
+
 /** The session is an HttpOnly cookie: this code never sees or stores a token. */
 export async function api<T = void>(path: string, method = "GET", body?: unknown): Promise<T> {
   const res = await fetch(`/api${path}`, {

@@ -80,6 +80,11 @@ textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border
 .tag.APPROVED { background: var(--lime); }
 .tag.blocked { background: #fdecea; color: var(--danger); }
 
+.sub { display: block; color: var(--muted); }
+.monthly { padding: 14px 16px; }
+.monthly summary { cursor: pointer; font-weight: 600; }
+.monthly .row { padding: 14px 0; }
+
 @media (max-width: 760px) {
   .auth, .shell { grid-template-columns: minmax(0, 1fr); }
   .auth { align-content: start; }

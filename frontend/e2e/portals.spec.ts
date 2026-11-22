@@ -133,6 +133,31 @@ test("three portals, two levels of isolation", async ({ page }) => {
   await signIn(page, agency, "manager@example.com");
   await page.getByRole("link", { name: "Deliverables" }).click();
   await expect(build.getByRole("button", { name: "Start work" })).toBeEnabled();
+
+  await page.getByRole("link", { name: "Invoices" }).click();
+  const billing = page.getByRole("form", { name: "New invoice" });
+  await billing.getByRole("combobox", { name: "Approved work" }).selectOption({ label: "Design mockups" });
+  await billing.getByLabel("Amount before GST").fill("10000");
+  await billing.getByRole("button", { name: "Create invoice" }).click();
+  await expect(page.getByRole("cell", { name: "₹11,800.00" })).toBeVisible();
+  await page.getByText("Monthly billing (0)").click();
+  const plan = page.getByRole("form", { name: "Monthly plan" });
+  await plan.getByRole("combobox", { name: "Client" }).selectOption({ label: "Kaveri Textiles" });
+  await plan.getByLabel("Description").fill("Support retainer");
+  await plan.getByLabel("Monthly amount").fill("5000");
+  await plan.getByLabel("First invoice date").fill(`${new Date().getFullYear() + 1}-01-05`);
+  await plan.getByRole("button", { name: "Start monthly billing" }).click();
+  await expect(page.getByText("Monthly billing (1)")).toBeVisible();
+  await page.screenshot({ path: `${shots}/6-invoices.png`, fullPage: true });
+  await logout(page);
+
+  await signIn(page, agency, "client@example.com");
+  await page.getByRole("link", { name: "Invoices" }).click();
+  await page.getByRole("button", { name: "Pay", exact: true }).click();
+  await expect(page.getByText("Paid (demo)")).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 780 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await page.setViewportSize({ width: 1280, height: 720 });
   await logout(page);
 
   await signIn(page, agency, "client@example.com");

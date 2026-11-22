@@ -37,6 +37,7 @@ public class LocalClientFlow {
         System.setProperty("DB_OWNER_USER", "postgres");
         System.setProperty("DB_OWNER_PASSWORD", "postgres");
         System.setProperty("COOKIE_SECURE", "false"); // localhost has no HTTPS
+        System.setProperty("DEMO_PAYMENTS", "true"); // ignored once Razorpay keys are set
         secrets.forEach((key, value) -> System.setProperty(key.toString(), value.toString()));
         var app = SpringApplication.run(ClientFlowApplication.class, args);
         if (List.of(args).contains("--seed")) { // one-time: add demo data, then exit

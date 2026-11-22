@@ -26,6 +26,7 @@ class BrowserE2ETest {
         p.add("DB_OWNER_PASSWORD", () -> "postgres");
         p.add("DB_APP_PASSWORD", () -> secret);
         p.add("JWT_SECRET", () -> secret + secret);
+        p.add("DEMO_PAYMENTS", () -> "true");
         p.add("COOKIE_SECURE", () -> "false");
     }
 

@@ -49,6 +49,8 @@ abstract class ApiTestBase {
         p.add("DB_APP_PASSWORD", () -> secret);
         p.add("JWT_SECRET", () -> secret + secret);
         p.add("COOKIE_SECURE", () -> "false");
+        p.add("DEMO_PAYMENTS", () -> "true");
+        p.add("RAZORPAY_WEBHOOK_SECRET", () -> "webhook-test-secret");
         p.add("DB_POOL_SIZE", () -> "3"); // small pool, so connections are certainly reused
     }
 

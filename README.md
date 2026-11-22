@@ -8,9 +8,9 @@ Multi-tenant B2B client portal and invoicing engine for agencies and service pro
 |---|---|---|
 | 1 | Tenancy, login, roles, three portals, audit log, attack tests | **Done** |
 | 2 | Deliverables, approvals, dependencies, invite links | **Done** |
-| 3 | Invoices, GST rules, recurring billing | Next |
-| 4 | Razorpay test mode, idempotent webhooks, payment ledger | Planned |
-| 5 | CI, Docker, Supabase deploy, load test | Planned |
+| 3 | Invoices, GST, monthly billing | **Done** |
+| 4 | Payment links and webhook (Razorpay) | **Code done**, not yet run on a real test account |
+| 5 | Deploy | Optional, later |
 
 ## Run on Windows (no Docker, no Supabase needed)
 
@@ -58,7 +58,22 @@ Add the browser test (uses installed Microsoft Edge):
 cd C:\Users\linge\Documents\ClientFlow\backend; $env:E2E="1"; .\mvnw.cmd test; Remove-Item Env:E2E
 ```
 
-The embedded Postgres test dependency is Windows-only for now. Linux CI comes in phase 5.
+The embedded Postgres test dependency is Windows-only for now. Linux needs the matching binaries dependency.
+
+## Payments
+
+Locally, **Pay** is a demo: the invoice becomes "Paid (demo)" and no money moves.
+
+For Razorpay test mode, set these before starting the backend. Never commit them.
+
+| Variable | Value |
+|---|---|
+| `RAZORPAY_KEY_ID` | test key id (`rzp_test_...`) |
+| `RAZORPAY_KEY_SECRET` | test key secret |
+| `RAZORPAY_WEBHOOK_SECRET` | the secret you typed when creating the webhook |
+
+The webhook is `POST /api/webhooks/razorpay`, event `payment_link.paid`. Razorpay cannot reach localhost, so it
+needs a deployed URL or a tunnel.
 
 ## Supabase (not yet tested)
 
@@ -76,6 +91,8 @@ Use a project created only for ClientFlow, with these environment variables:
 The app refuses to start if its database user can bypass Row-Level Security.
 
 ## How it works
+
+**Start with [LEARN.md](docs/LEARN.md)**, then [RESUME.md](docs/RESUME.md). Deeper reading, for later:
 
 - [Phase 1: tenancy and login](docs/PHASE1.md)
 - [Phase 2: deliverables, approvals and invites](docs/PHASE2.md)
