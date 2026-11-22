@@ -92,7 +92,15 @@ The app refuses to start if its database user can bypass Row-Level Security.
 
 ## How it works
 
-**Start with [LEARN.md](docs/LEARN.md)**, then [RESUME.md](docs/RESUME.md). Deeper reading, for later:
+1. An agency signs up and invites account managers and clients.
+2. A manager sends a deliverable for approval.
+3. The client approves it or asks for changes.
+4. Approved work becomes an invoice with GST, or clients are billed monthly.
+5. The client pays, and the invoice is marked paid.
 
-- [Phase 1: tenancy and login](docs/PHASE1.md)
-- [Phase 2: deliverables, approvals and invites](docs/PHASE2.md)
+```
+React -> session filter -> controller -> service -> PostgreSQL (Row-Level Security)
+```
+
+Every request runs inside one agency's scope, and PostgreSQL filters the rows again, so a query that forgets a
+`WHERE` clause still cannot read another agency's data.

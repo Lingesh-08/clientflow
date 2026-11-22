@@ -58,7 +58,7 @@ You don't create tables. The app does that on first start.
 
 ## Step 4. Try it (10 min)
 
-Create an agency on the live URL and do the five-line workflow from LEARN.md. Use invented names and emails only:
+Create an agency on the live URL and do one full round: invite, approve, invoice, pay. Use invented names and emails only:
 it is a public demo, and Pay is fake ("Paid (demo)").
 
 ---
@@ -101,11 +101,3 @@ Test mode allows 30 payment links in total, so don't click through them casually
 | `password authentication failed` for `clientflow_app` | `DB_APP_PASSWORD` changed after the first start. Put the old value back |
 | `can bypass RLS` | `DB_APP_USER` must be `clientflow_app...`, never `postgres...` |
 | Out of memory | Lower `-Xmx220m` in the Dockerfile |
-
-## Interview questions
-
-1. **How is it deployed?** One Docker container with Spring Boot serving React, and managed Postgres.
-2. **Why one container?** One URL, so the cookie works without CORS, and there is less to manage.
-3. **What is a multi-stage Dockerfile?** Build with big images, then copy only the jar into a small one.
-4. **Where are the secrets?** In the host's environment variables, never in Git.
-5. **What is CI?** The tests run automatically on every push.
