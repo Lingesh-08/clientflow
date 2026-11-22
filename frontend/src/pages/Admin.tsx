@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { api, STATES, type AuditEntry, type Client, type Me, type Member, type Role } from "../api";
+import { api, STATES, type AuditEntry, type Client, type Invite, type Me, type Member, type Role } from "../api";
 import { ErrorNote, Field, Heading, StateSelect, Table, useAction, useData } from "../components";
 
 export function Clients() {
@@ -69,18 +69,31 @@ const ROLE_NAME: Record<Role, string> = { ADMIN: "Admin", MANAGER: "Account mana
 
 export function Team({ me }: { me: Me }) {
   const people = useData<Member[]>("/users");
+  const invites = useData<Invite[]>("/invites");
   const clients = useData<Client[]>("/clients");
   const [role, setRole] = useState<Role>("MANAGER");
+  const [link, setLink] = useState<{ id: string; url: string; name: string }>();
+  const [copied, setCopied] = useState(false);
   const { busy, error, run } = useAction();
 
-  const add = async (e: FormEvent<HTMLFormElement>) => {
+  const invite = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const body = Object.fromEntries(new FormData(form));
-    if (await run(() => api("/users", "POST", { ...body, role }))) {
+    await run(async () => {
+      const made = await api<{ id: string; token: string }>("/invites", "POST", { ...body, role });
+      setLink({ id: made.id, url: `${location.origin}/invite#${made.token}`, name: String(body.name) });
+      setCopied(false);
       form.reset();
       setRole("MANAGER");
-      await people.reload();
+      await invites.reload();
+    });
+  };
+
+  const revoke = async (i: Invite) => {
+    if (await run(() => api(`/invites/${i.id}`, "DELETE"))) {
+      if (link?.id === i.id) setLink(undefined);
+      await invites.reload();
     }
   };
 
@@ -92,10 +105,9 @@ export function Team({ me }: { me: Me }) {
   return (
     <>
       <Heading title="People">Your team, and the client users who can sign in to this workspace.</Heading>
-      <form className="card row" onSubmit={add}>
+      <form className="card row" onSubmit={invite}>
         <Field label="Name" name="name" required maxLength={120} />
         <Field label="Email" name="email" type="email" required />
-        <Field label="Temporary password" name="password" type="password" required minLength={10} maxLength={72} autoComplete="new-password" />
         <label>
           Role
           <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
@@ -111,9 +123,31 @@ export function Team({ me }: { me: Me }) {
             </select>
           </label>
         )}
-        <button className="primary" disabled={busy}>Add person</button>
+        <button className="primary" disabled={busy}>Create invite link</button>
       </form>
-      <ErrorNote message={error || people.error || clients.error} />
+      <ErrorNote message={error || people.error || clients.error || invites.error} />
+      {link && (
+        <div className="card share">
+          <Field label={`Invite link for ${link.name}`} value={link.url} readOnly onFocus={(e) => e.target.select()} />
+          <button className="secondary" onClick={() => run(() => navigator.clipboard.writeText(link.url).then(() => setCopied(true)))}>
+            {copied ? "Copied" : "Copy link"}
+          </button>
+          <p>Send it yourself. It works once, expires in 7 days and is not shown again.</p>
+        </div>
+      )}
+      {!!invites.data?.length && (
+        <Table head={["Invited", "Email", "Role", "Expires", ""]}>
+          {invites.data.map((i) => (
+            <tr key={i.id}>
+              <td>{i.name}</td>
+              <td>{i.email}</td>
+              <td>{ROLE_NAME[i.role]}</td>
+              <td>{new Date(i.expiresAt).toLocaleDateString()}</td>
+              <td><button className="link danger" disabled={busy} onClick={() => revoke(i)}>Revoke</button></td>
+            </tr>
+          ))}
+        </Table>
+      )}
       <Table head={["Name", "Email", "Role", "Company", "Access"]}>
         {people.data?.map((p) => (
           <tr key={p.id}>

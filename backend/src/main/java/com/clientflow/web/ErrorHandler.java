@@ -1,6 +1,7 @@
 package com.clientflow.web;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.*;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +16,11 @@ class ErrorHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail conflict() {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "That already exists, or is still in use.");
+    }
+
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ProblemDetail raced() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Someone else changed this first. Refresh and try again.");
     }
 
     @Override

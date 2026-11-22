@@ -12,6 +12,14 @@ public final class ApiException {
         return new ResponseStatusException(HttpStatus.NOT_FOUND, "Not found");
     }
 
+    public static ResponseStatusException conflict(String message) {
+        return new ResponseStatusException(HttpStatus.CONFLICT, message);
+    }
+
+    public static ResponseStatusException gone() {
+        return new ResponseStatusException(HttpStatus.GONE, "This invite link is invalid, used or expired");
+    }
+
     public static ResponseStatusException badRequest(String message) {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
     }

@@ -32,14 +32,6 @@ public class AppUser {
     protected AppUser() {
     }
 
-    public AppUser(String email, String passwordHash, String name, Role role, UUID clientId) {
-        this.email = email;
-        this.passwordHash = passwordHash;
-        this.name = name;
-        this.role = role;
-        this.clientId = clientId;
-    }
-
     public void deactivate() { active = false; }
 
     public UUID getId() { return id; }

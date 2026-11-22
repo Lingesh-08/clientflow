@@ -7,8 +7,8 @@ Multi-tenant B2B client portal and invoicing engine for agencies and service pro
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Tenancy, login, roles, three portals, audit log, attack tests | **Done** |
-| 2 | Deliverables, approvals, dependencies, invite links | Next |
-| 3 | Invoices, GST rules, recurring billing | Planned |
+| 2 | Deliverables, approvals, dependencies, invite links | **Done** |
+| 3 | Invoices, GST rules, recurring billing | Next |
 | 4 | Razorpay test mode, idempotent webhooks, payment ledger | Planned |
 | 5 | CI, Docker, Supabase deploy, load test | Planned |
 
@@ -77,4 +77,5 @@ The app refuses to start if its database user can bypass Row-Level Security.
 
 ## How it works
 
-See [docs/PHASE1.md](docs/PHASE1.md).
+- [Phase 1: tenancy and login](docs/PHASE1.md)
+- [Phase 2: deliverables, approvals and invites](docs/PHASE2.md)

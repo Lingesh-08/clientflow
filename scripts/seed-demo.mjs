@@ -36,11 +36,21 @@ for (const { clients, ...agency } of agencies) {
     continue;
   }
   ok(reg);
-  const manager = ok(await post("/users", { name: "Demo Manager", email: "manager@example.com", password, role: "MANAGER" }, reg.cookie));
+  const join = async (name, email, role, clientId) => {
+    const { token } = ok(await post("/invites", { name, email, role, clientId }, reg.cookie));
+    const accepted = await post("/auth/invite/accept", { token, password });
+    ok(accepted);
+    return accepted.cookie;
+  };
+  const managerCookie = await join("Demo Manager", "manager@example.com", "MANAGER");
+  const manager = await (await fetch(`${API}/auth/me`, { headers: { Cookie: managerCookie } })).json();
   const [first, second] = clients;
   const mine = ok(await post("/clients", { name: first[0], stateCode: first[1], managerId: manager.id }, reg.cookie));
   ok(await post("/clients", { name: second[0], stateCode: second[1] }, reg.cookie));
-  ok(await post("/users", { name: "Demo Client", email: "client@example.com", password, role: "CLIENT", clientId: mine.id }, reg.cookie));
+  await join("Demo Client", "client@example.com", "CLIENT", mine.id);
+  const work = ok(await post("/deliverables", { clientId: mine.id, title: "Brand guidelines" }, managerCookie));
+  ok(await post(`/deliverables/${work.id}/actions`, { action: "START", version: 0 }, managerCookie));
+  ok(await post(`/deliverables/${work.id}/actions`, { action: "SUBMIT", version: 1, note: "First version, ready for review" }, managerCookie));
   console.log(`${workspace}: created`);
 }
 

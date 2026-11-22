@@ -102,20 +102,19 @@ could still drop a trigger, so for stronger proof I would hash-chain the rows or
   returns only an id, and pins `search_path` so it cannot be hijacked.
 - **Why composite foreign keys?** Foreign key checks ignore RLS. `(tenant_id, manager_id)` makes a cross-agency
   reference impossible.
-- **How do you know the tests work?** With RLS disabled on `clients`, 8 of the 27 tests failed.
+- **How do you know the tests work?** With RLS disabled on `clients`, 8 of the 27 phase 1 tests failed.
 
 ## Your exercise: add a phone number to clients (about 30 minutes)
 
-1. Create `V2__client_phone.sql` next to V1 and add a nullable `phone varchar(15)` column. Never edit V1.
+1. Create `V3__client_phone.sql` (or the next unused number) next to V1 and add a nullable `phone varchar(15)` column. Never edit V1.
 2. Add the field to `Client`, to `Input` and `View` in `ClientController`, and to the React form and table.
-3. Edit a client's phone. **It will fail.** Find out why in V1, and fix it in V2.
+3. Edit a client's phone. **It will fail.** Find out why in V1, and fix it in your new migration.
 4. Add a test that Agency A cannot change Agency B's phone.
 
 Hint for step 3: read the `GRANT` lines. Being able to explain that failure is the point of the exercise.
 
 ## Known limits after phase 1
 
-- Admins set temporary passwords. Invite links come in phase 2.
 - No email verification or password reset.
 - Agency sign-up has no rate limit, and the login limiter is in memory.
 - The audit screen shows only the latest 100 rows.

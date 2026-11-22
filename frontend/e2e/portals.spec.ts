@@ -12,6 +12,33 @@ async function signIn(page: Page, workspace: string, email: string) {
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
+async function inviteAndJoin(page: Page, name: string, email: string, company?: string) {
+  await page.getByRole("link", { name: "People" }).click();
+  await page.getByLabel("Name", { exact: true }).fill(name);
+  await page.getByLabel("Email").fill(email);
+  if (company) {
+    await page.getByRole("combobox", { name: "Role" }).selectOption("CLIENT");
+    await page.getByRole("combobox", { name: "Company" }).selectOption({ label: company });
+  }
+  await page.getByRole("button", { name: "Create invite link" }).click();
+  const url = await page.getByLabel(`Invite link for ${name}`).inputValue();
+  await page.screenshot({ path: `${shots}/invite.png` });
+
+  const guest = await page.context().browser()!.newContext(); // a different person's browser
+  const tab = await guest.newPage();
+  await tab.goto(url);
+  await tab.getByLabel("Choose a password").fill(password);
+  await tab.getByRole("button", { name: "Join workspace" }).click();
+  await expect(tab.getByRole("button", { name: "Log out" })).toBeVisible();
+  await tab.goto("/");
+  await tab.goto(url);
+  await expect(tab.getByRole("alert")).toContainText("used or expired");
+  await guest.close();
+
+  await page.reload();
+  await expect(page.getByRole("cell", { name: email })).toBeVisible();
+}
+
 const logout = (page: Page) => page.getByRole("button", { name: "Log out" }).click();
 
 test("three portals, two levels of isolation", async ({ page }) => {
@@ -31,12 +58,7 @@ test("three portals, two levels of isolation", async ({ page }) => {
   await page.getByRole("button", { name: "Create workspace" }).click();
   await expect(page.getByRole("heading", { name: "Clients" })).toBeVisible();
 
-  await page.getByRole("link", { name: "People" }).click();
-  await page.getByLabel("Name", { exact: true }).fill("Demo Manager");
-  await page.getByLabel("Email").fill("manager@example.com");
-  await page.getByLabel("Temporary password").fill(password);
-  await page.getByRole("button", { name: "Add person" }).click();
-  await expect(page.getByRole("cell", { name: "manager@example.com" })).toBeVisible();
+  await inviteAndJoin(page, "Demo Manager", "manager@example.com");
 
   await page.getByRole("link", { name: "Clients" }).click();
   for (const name of ["Kaveri Textiles", "Deccan Foods"]) {
@@ -50,14 +72,7 @@ test("three portals, two levels of isolation", async ({ page }) => {
   await expect(assign.locator("option:checked")).toHaveText("Demo Manager");
   await page.screenshot({ path: `${shots}/2-admin.png` });
 
-  await page.getByRole("link", { name: "People" }).click();
-  await page.getByLabel("Name", { exact: true }).fill("Demo Client");
-  await page.getByLabel("Email").fill("client@example.com");
-  await page.getByLabel("Temporary password").fill(password);
-  await page.getByRole("combobox", { name: "Role" }).selectOption("CLIENT");
-  await page.getByRole("combobox", { name: "Company" }).selectOption({ label: "Kaveri Textiles" });
-  await page.getByRole("button", { name: "Add person" }).click();
-  await expect(page.getByRole("cell", { name: "client@example.com" })).toBeVisible();
+  await inviteAndJoin(page, "Demo Client", "client@example.com", "Kaveri Textiles");
 
   await page.getByRole("link", { name: "Audit log" }).click();
   await expect(page.getByRole("cell", { name: "client updated" })).toBeVisible();
@@ -68,6 +83,56 @@ test("three portals, two levels of isolation", async ({ page }) => {
   await expect(page.getByText("Deccan Foods")).toHaveCount(0);
   await page.goto("/admin/team");
   await expect(page).toHaveURL(/\/manager$/);
+
+  await page.getByRole("link", { name: "Deliverables" }).click();
+  for (const title of ["Design mockups", "Build website"]) {
+    await page.getByLabel("Title").fill(title);
+    await page.getByRole("combobox", { name: "Client", exact: true }).selectOption({ label: "Kaveri Textiles" });
+    await page.getByRole("button", { name: "Add deliverable" }).click();
+    await expect(page.getByRole("article", { name: title })).toBeVisible();
+  }
+  const design = page.getByRole("article", { name: "Design mockups" });
+  const build = page.getByRole("article", { name: "Build website" });
+  await page.getByLabel("Add a dependency to Build website").selectOption({ label: "Design mockups" });
+  await expect(build.getByRole("button", { name: "Start work" })).toBeDisabled();
+  await design.getByRole("button", { name: "Start work" }).click();
+  await design.getByLabel("What was delivered").fill("Homepage mockup, version one");
+  await design.getByRole("button", { name: "Send for approval" }).click();
+  await expect(design.getByText("Waiting for client")).toBeVisible();
+  await page.screenshot({ path: `${shots}/4-manager-work.png`, fullPage: true });
+  await logout(page);
+
+  await signIn(page, agency, "client@example.com");
+  await page.getByRole("link", { name: "Deliverables" }).click();
+  await expect(page.getByText("Build website")).toHaveCount(0);
+  await design.getByLabel("Feedback").fill("Please use a larger logo");
+  await design.getByRole("button", { name: "Request changes" }).click();
+  await expect(design.getByText("Changes requested")).toBeVisible();
+  await logout(page);
+
+  await signIn(page, agency, "manager@example.com");
+  await page.getByRole("link", { name: "Deliverables" }).click();
+  await expect(design.getByText("Please use a larger logo")).toBeVisible();
+  await design.getByLabel("What was delivered").fill("Version two, larger logo");
+  await design.getByRole("button", { name: "Send for approval" }).click();
+  await expect(design.getByText("Waiting for client")).toBeVisible();
+  await logout(page);
+
+  await signIn(page, agency, "client@example.com");
+  await page.getByRole("link", { name: "Deliverables" }).click();
+  await page.setViewportSize({ width: 375, height: 780 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await page.screenshot({ path: `${shots}/5-client-review-phone.png`, fullPage: true });
+  await design.getByRole("button", { name: "Approve", exact: true }).click();
+  await expect(design.getByText("Approved", { exact: true })).toBeVisible();
+  await design.getByRole("button", { name: "History" }).click();
+  await expect(design.getByRole("listitem")).toHaveCount(6);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await logout(page);
+
+  await signIn(page, agency, "manager@example.com");
+  await page.getByRole("link", { name: "Deliverables" }).click();
+  await expect(build.getByRole("button", { name: "Start work" })).toBeEnabled();
   await logout(page);
 
   await signIn(page, agency, "client@example.com");

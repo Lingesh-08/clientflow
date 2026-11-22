@@ -11,8 +11,8 @@ import java.util.List;
 import java.util.Properties;
 
 /**
- * Local start without Docker or Supabase: .mvnw.cmd spring-boot:test-run
- * First time, to add demo data:           .mvnw.cmd spring-boot:test-run "-Dspring-boot.run.arguments=--seed"
+ * Local start without Docker or Supabase: mvnw.cmd spring-boot:test-run
+ * First time, to add demo data:           mvnw.cmd spring-boot:test-run "-Dspring-boot.run.arguments=--seed"
  * Runs a private Postgres on port 5440. Data and generated secrets live in backend/.localdb (git-ignored).
  */
 public class LocalClientFlow {

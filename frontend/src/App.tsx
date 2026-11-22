@@ -1,20 +1,23 @@
 import { useCallback, useEffect, useState } from "react";
-import { Navigate, NavLink, Route, Routes } from "react-router";
+import { Navigate, NavLink, Route, Routes, useLocation } from "react-router";
 import { api, ApiError, type Me, type Role } from "./api";
 import { ErrorNote } from "./components";
+import Deliverables from "./pages/Deliverables";
 import Login from "./pages/Login";
+import AcceptInvite from "./pages/AcceptInvite";
 import { AuditLog, Clients, Team } from "./pages/Admin";
 import { ClientPortal, ManagerPortal } from "./pages/Portals";
 
 const PORTAL: Record<Role, { title: string; links: [path: string, label: string][] }> = {
-  ADMIN: { title: "Admin portal", links: [["/admin/clients", "Clients"], ["/admin/team", "People"], ["/admin/audit", "Audit log"]] },
-  MANAGER: { title: "Account manager portal", links: [["/manager", "My clients"]] },
-  CLIENT: { title: "Client portal", links: [["/portal", "My company"]] },
+  ADMIN: { title: "Admin portal", links: [["/admin/clients", "Clients"], ["/admin/work", "Deliverables"], ["/admin/team", "People"], ["/admin/audit", "Audit log"]] },
+  MANAGER: { title: "Account manager portal", links: [["/manager", "My clients"], ["/manager/work", "Deliverables"]] },
+  CLIENT: { title: "Client portal", links: [["/portal", "My company"], ["/portal/work", "Deliverables"]] },
 };
 
 export default function App() {
   const [me, setMe] = useState<Me | null>();
   const [error, setError] = useState("");
+  const { pathname } = useLocation();
 
   const load = useCallback(async () => {
     setError("");
@@ -33,6 +36,7 @@ export default function App() {
     return () => window.removeEventListener("session-ended", ended);
   }, [load]);
 
+  if (pathname === "/invite") return <AcceptInvite />;
   if (me === undefined) return <p className="loading">Loading…</p>;
   if (me === null) return <Login onDone={load} serverError={error} />;
 
@@ -48,7 +52,7 @@ export default function App() {
           <small>{title}</small>
         </div>
         <nav>
-          {links.map(([path, label]) => <NavLink key={path} to={path}>{label}</NavLink>)}
+          {links.map(([path, label]) => <NavLink key={path} to={path} end>{label}</NavLink>)}
         </nav>
         <div className="account">
           <span>{me.name}</span>
@@ -62,13 +66,24 @@ export default function App() {
         <Routes>
           {me.role === "ADMIN" && (
             <>
+              <Route path="/admin/work" element={<Deliverables role={me.role} />} />
               <Route path="/admin/clients" element={<Clients />} />
               <Route path="/admin/team" element={<Team me={me} />} />
               <Route path="/admin/audit" element={<AuditLog />} />
             </>
           )}
-          {me.role === "MANAGER" && <Route path="/manager" element={<ManagerPortal />} />}
-          {me.role === "CLIENT" && <Route path="/portal" element={<ClientPortal agency={me.agency} />} />}
+          {me.role === "MANAGER" && (
+            <>
+              <Route path="/manager" element={<ManagerPortal />} />
+              <Route path="/manager/work" element={<Deliverables role={me.role} />} />
+            </>
+          )}
+          {me.role === "CLIENT" && (
+            <>
+              <Route path="/portal" element={<ClientPortal agency={me.agency} />} />
+              <Route path="/portal/work" element={<Deliverables role={me.role} />} />
+            </>
+          )}
           <Route path="*" element={<Navigate to={links[0][0]} replace />} />
         </Routes>
       </main>

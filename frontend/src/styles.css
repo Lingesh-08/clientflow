@@ -60,6 +60,26 @@ td.detail { max-width: 460px; overflow-wrap: anywhere; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; }
 
+textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; resize: vertical; }
+.secondary { height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+.share { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; padding: 16px; }
+.share p { grid-column: 1 / -1; margin: 0; color: var(--muted); }
+.item { padding: 16px; overflow-wrap: anywhere; }
+.item-head, .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.item h2 { margin: 0; font-size: 18px; }
+.item .meta { margin-bottom: 8px; color: var(--muted); }
+.item .error { margin: 10px 0 0; }
+.actions { margin-top: 12px; }
+.actions select { width: auto; max-width: 100%; }
+.note { margin-bottom: 8px; padding: 8px 10px; border-radius: 6px; background: var(--bg); }
+.feedback { background: #fff3df; }
+.needs, .history { padding-left: 20px; }
+.history { margin: 12px 0 0; color: var(--muted); }
+.tag.SUBMITTED { background: #dbe8fb; }
+.tag.CHANGES_REQUESTED { background: #fde7c8; }
+.tag.APPROVED { background: var(--lime); }
+.tag.blocked { background: #fdecea; color: var(--danger); }
+
 @media (max-width: 760px) {
   .auth, .shell { grid-template-columns: minmax(0, 1fr); }
   .auth { align-content: start; }

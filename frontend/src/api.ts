@@ -13,6 +13,16 @@ export class ApiError extends Error {
   }
 }
 
+export type Status = "DRAFT" | "IN_PROGRESS" | "SUBMITTED" | "CHANGES_REQUESTED" | "APPROVED";
+export type Action = "START" | "SUBMIT" | "APPROVE" | "REQUEST_CHANGES";
+export type Deliverable = {
+  id: string; clientId: string; title: string; description: string; dueDate: string | null; status: Status;
+  submission: string | null; feedback: string | null; version: number; dependsOn: string[]; blocked: boolean;
+};
+export type HistoryEvent = { status: Status; actor: string; note: string | null; createdAt: string };
+export type Invite = { id: string; name: string; email: string; role: Role; expiresAt: string };
+export type InvitePreview = { email: string; name: string; role: Role; agency: string; workspace: string };
+
 /** The session is an HttpOnly cookie: this code never sees or stores a token. */
 export async function api<T = void>(path: string, method = "GET", body?: unknown): Promise<T> {
   const res = await fetch(`/api${path}`, {

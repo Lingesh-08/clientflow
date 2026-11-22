@@ -16,7 +16,7 @@ public class Passwords {
         this.dummyHash = encoder.encode("no-such-user-placeholder");
     }
 
-    public String hash(String password) {
+    String hash(String password) {
         if (!fitsBcrypt(password)) throw ApiException.badRequest("Password is too long");
         return encoder.encode(password);
     }
