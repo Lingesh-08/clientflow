@@ -2,7 +2,9 @@
 
 Multi-tenant B2B client portal and invoicing engine for agencies and service providers.
 
-**Live demo:** https://clientflow-02p9.onrender.com (free hosting: the first load can take about 3 minutes. Payments are simulated, so please use invented data.)
+**Live demo:** https://clientflow-02p9.onrender.com (free hosting: the first load can take about 3 minutes. Please use invented data.)
+
+**Payments run in Razorpay test mode: no real money moves.** On the checkout page, use test card `4100 2800 0000 1007`, any future expiry, any CVV and OTP `1234`. Never enter a real card.
 
 [![test](https://github.com/Lingesh-08/clientflow/actions/workflows/test.yml/badge.svg)](https://github.com/Lingesh-08/clientflow/actions/workflows/test.yml)
 
@@ -13,7 +15,7 @@ Multi-tenant B2B client portal and invoicing engine for agencies and service pro
 | 1 | Tenancy, login, roles, three portals, audit log, attack tests | **Done** |
 | 2 | Deliverables, approvals, dependencies, invite links | **Done** |
 | 3 | Invoices, GST, monthly billing | **Done** |
-| 4 | Payment links and webhook (Razorpay) | **Code done**, not yet run on a real test account |
+| 4 | Payment links and webhook (Razorpay) | **Done**, verified in Razorpay test mode |
 | 5 | One-container deploy, CI | **Live** on Render and Supabase |
 
 ## Run on Windows (no Docker, no Supabase needed)
@@ -66,9 +68,9 @@ The tests carry Postgres binaries for Windows and Linux (amd64).
 
 ## Payments
 
-Locally and on the live demo, **Pay** is a demo: the invoice becomes "Paid (demo)" and no money moves.
+The live demo uses Razorpay **test mode**. Locally, without keys, **Pay** is a demo: the invoice becomes "Paid (demo)" and no money moves.
 
-For Razorpay test mode, set these before starting the backend. Never commit them.
+For Razorpay test mode, set these on the server. Never commit them.
 
 | Variable | Value |
 |---|---|
